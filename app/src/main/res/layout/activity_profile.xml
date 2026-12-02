@@ -1,5 +1,6 @@
 
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#FAF7FA"
@@ -11,6 +12,7 @@
         android:orientation="vertical"
         android:padding="24dp">
 
+        <!-- Titre de la page du profil -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -19,17 +21,22 @@
             android:textSize="28sp"
             android:textStyle="bold" />
 
-        <TextView
-            android:id="@+id/txtProfileIcon"
+        <!-- ImageView pour afficher la photo de profil -->
+        <ImageView
+            android:id="@+id/imgProfilePhoto"
             android:layout_width="110dp"
             android:layout_height="110dp"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="32dp"
             android:background="#E8D6E4"
-            android:gravity="center"
-            android:text="👤"
-            android:textSize="48sp" />
+            android:clipToOutline="true"
+            android:contentDescription="Photo de profil"
+            android:padding="18dp"
+            android:scaleType="centerCrop"
+            android:src="@android:drawable/ic_menu_myplaces"
+            app:tint="#B784A7" />
 
+        <!-- Nom de l'utilisateur -->
         <TextView
             android:id="@+id/txtProfileName"
             android:layout_width="match_parent"
@@ -41,6 +48,7 @@
             android:textSize="22sp"
             android:textStyle="bold" />
 
+        <!-- Adresse email de l'utilisateur -->
         <TextView
             android:id="@+id/txtProfileEmail"
             android:layout_width="match_parent"
@@ -48,9 +56,10 @@
             android:layout_marginTop="8dp"
             android:gravity="center"
             android:text="email@example.com"
-            android:textColor="#817582"
+            android:textColor="#786A7A"
             android:textSize="15sp" />
 
+        <!-- Bouton permettant d'ouvrir la page de modification -->
         <Button
             android:id="@+id/btnEditProfile"
             android:layout_width="match_parent"
@@ -61,6 +70,7 @@
             android:textColor="#FFFFFF"
             android:textStyle="bold" />
 
+        <!-- Titre de la section des statistiques -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -70,20 +80,22 @@
             android:textSize="20sp"
             android:textStyle="bold" />
 
+        <!-- Cartes contenant les statistiques -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:orientation="horizontal">
 
+            <!-- Nombre de quiz terminés -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="110dp"
                 android:layout_weight="1"
                 android:background="#FFFFFF"
+                android:elevation="3dp"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:elevation="3dp"
                 android:padding="12dp">
 
                 <TextView
@@ -100,19 +112,20 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="Quiz terminés"
-                    android:textColor="#817582"
+                    android:textColor="#786A7A"
                     android:textSize="13sp" />
             </LinearLayout>
 
+            <!-- Meilleur score obtenu -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="110dp"
                 android:layout_weight="1"
                 android:layout_marginStart="12dp"
                 android:background="#FFFFFF"
+                android:elevation="3dp"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:elevation="3dp"
                 android:padding="12dp">
 
                 <TextView
@@ -129,12 +142,13 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="Meilleur score"
-                    android:textColor="#817582"
+                    android:textColor="#786A7A"
                     android:textSize="13sp" />
             </LinearLayout>
 
         </LinearLayout>
 
+        <!-- Bouton de déconnexion -->
         <Button
             android:id="@+id/btnLogout"
             android:layout_width="match_parent"

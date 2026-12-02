@@ -11,6 +11,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ITQuiz">
 
+        <!-- Écran de connexion : point de démarrage de l'application -->
         <activity
             android:name=".Connexion"
             android:exported="true"
@@ -22,6 +23,11 @@
             </intent-filter>
 
         </activity>
+
+        <!-- Page de modification du profil -->
+        <activity
+            android:name=".EditProfileActivity"
+            android:exported="false" />
 
         <activity android:name=".Signup" android:exported="false" />
         <activity android:name=".Accueil" android:exported="false" />

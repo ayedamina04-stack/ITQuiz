@@ -13,9 +13,12 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class Signup extends AppCompatActivity {
 
-    EditText edtName, edtRegisterEmail, edtRegisterPassword, edtConfirmPassword;
+    EditText edtName, edtRegisterEmail;
+    EditText edtRegisterPassword, edtConfirmPassword;
     Button btnRegister;
     TextView txtGoToLogin;
+
+    DatabaseHelper databaseHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,56 +32,79 @@ public class Signup extends AppCompatActivity {
         btnRegister = findViewById(R.id.btnRegister);
         txtGoToLogin = findViewById(R.id.txtGoToLogin);
 
-        btnRegister.setOnClickListener(v -> {
+        databaseHelper = new DatabaseHelper(this);
 
-            String name = edtName.getText().toString().trim();
-            String email = edtRegisterEmail.getText().toString().trim();
-            String password = edtRegisterPassword.getText().toString().trim();
-            String confirmPassword = edtConfirmPassword.getText().toString().trim();
-
-            if (name.isEmpty() || email.isEmpty() ||
-                    password.isEmpty() || confirmPassword.isEmpty()) {
-
-                Toast.makeText(this,
-                        "Veuillez remplir tous les champs",
-                        Toast.LENGTH_SHORT).show();
-
-            } else if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-
-                Toast.makeText(this,
-                        "Adresse e-mail invalide",
-                        Toast.LENGTH_SHORT).show();
-
-            } else if (password.length() < 6) {
-
-                Toast.makeText(this,
-                        "Le mot de passe doit contenir au moins 6 caractères",
-                        Toast.LENGTH_SHORT).show();
-
-            } else if (!password.equals(confirmPassword)) {
-
-                Toast.makeText(this,
-                        "Les mots de passe ne correspondent pas",
-                        Toast.LENGTH_SHORT).show();
-
-            } else {
-
-                Toast.makeText(this,
-                        "Inscription validée ! Connectez-vous.",
-                        Toast.LENGTH_SHORT).show();
-
-                Intent intent = new Intent(Signup.this, Connexion.class);
-                intent.putExtra("email", email);
-                startActivity(intent);
-                finish();
-            }
-        });
+        btnRegister.setOnClickListener(v -> registerUser());
 
         txtGoToLogin.setOnClickListener(v -> {
-
-            Intent intent = new Intent(Signup.this, Connexion.class);
-            startActivity(intent);
+            startActivity(new Intent(Signup.this, Connexion.class));
             finish();
         });
+    }
+
+    private void registerUser() {
+
+        String name = edtName.getText().toString().trim();
+        String email = edtRegisterEmail.getText().toString()
+                .trim().toLowerCase();
+        String password = edtRegisterPassword.getText().toString();
+        String confirmPassword = edtConfirmPassword.getText().toString();
+
+        if (name.isEmpty() || email.isEmpty()
+                || password.isEmpty() || confirmPassword.isEmpty()) {
+
+            Toast.makeText(this,
+                    "Veuillez remplir tous les champs.",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            edtRegisterEmail.setError("Email invalide");
+            return;
+        }
+
+        if (password.length() < 6) {
+            edtRegisterPassword.setError(
+                    "Le mot de passe doit contenir au moins 6 caractères");
+            return;
+        }
+
+        if (!password.equals(confirmPassword)) {
+            edtConfirmPassword.setError(
+                    "Les mots de passe ne correspondent pas");
+            return;
+        }
+
+        boolean success = databaseHelper.registerUser(
+                name, email, password
+        );
+
+        if (success) {
+
+            Toast.makeText(this,
+                    "Inscription réussie ! Connectez-vous.",
+                    Toast.LENGTH_LONG).show();
+
+            Intent intent = new Intent(Signup.this, Connexion.class);
+            intent.putExtra("email", email);
+            startActivity(intent);
+            finish();
+
+        } else {
+
+            Toast.makeText(this,
+                    "Cet email existe déjà ou une erreur est survenue.",
+                    Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+
+        if (databaseHelper != null) {
+            databaseHelper.close();
+        }
     }
 }

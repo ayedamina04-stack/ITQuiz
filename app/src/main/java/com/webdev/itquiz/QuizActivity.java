@@ -2,8 +2,12 @@
 package com.webdev.itquiz;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.database.Cursor;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.widget.Button;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -11,41 +15,59 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.util.ArrayList;
+
 public class QuizActivity extends AppCompatActivity {
 
+    // Composants de l'interface graphique
     private TextView txtQuizCategory;
     private TextView txtQuestionNumber;
     private TextView txtQuestion;
-    private TextView[] answerViews;
+
+    private TextView answerA;
+    private TextView answerB;
+    private TextView answerC;
+    private TextView answerD;
+
     private ProgressBar quizProgress;
     private Button btnNextQuestion;
 
-    private String selectedCategory;
-    private Question[] questions;
+    // Gestion de la base de données
+    private DatabaseHelper databaseHelper;
 
-    private int currentQuestion = 0;
-    private int selectedAnswer = -1;
+    // Liste contenant les questions récupérées depuis SQLite
+    private ArrayList<Question> questions = new ArrayList<>();
+
+    // Informations sur le quiz et l'utilisateur
+    private String selectedCategory;
+    private String userEmail;
+
+    private String selectedAnswer = "";
+    private int currentQuestionIndex = 0;
     private int score = 0;
 
-    private final int lightMauve = Color.parseColor("#E8D6E4");
-    private final int white = Color.WHITE;
+    // Indique si l'utilisateur a déjà répondu à la question actuelle
+    private boolean answerValidated = false;
+
+    // Tableau regroupant les quatre choix de réponse
+    private TextView[] answerViews;
+
+    // Couleurs utilisées pour le retour visuel
+    private final int COLOR_DEFAULT = Color.WHITE;
+    private final int COLOR_SELECTED = Color.parseColor("#E8D6E4");
+    private final int COLOR_CORRECT = Color.parseColor("#DFF3E4");
+    private final int COLOR_WRONG = Color.parseColor("#FCE2E2");
+
+    private final int TEXT_DEFAULT = Color.parseColor("#302633");
+    private final int TEXT_CORRECT = Color.parseColor("#237A3B");
+    private final int TEXT_WRONG = Color.parseColor("#B3261E");
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_quiz);
 
-        // Récupérer la catégorie choisie
-        selectedCategory = getIntent().getStringExtra("category");
-
-        if (selectedCategory == null || selectedCategory.isEmpty()) {
-            selectedCategory = "Programmation";
-        }
-
-        // Charger les questions de la catégorie
-        questions = getQuestionsForCategory(selectedCategory);
-
-        // Récupérer les éléments de l'interface
+        // Récupération des composants définis dans activity_quiz.xml
         txtQuizCategory = findViewById(R.id.txtQuizCategory);
         txtQuestionNumber = findViewById(R.id.txtQuestionNumber);
         txtQuestion = findViewById(R.id.txtQuestion);
@@ -53,334 +75,338 @@ public class QuizActivity extends AppCompatActivity {
         quizProgress = findViewById(R.id.quizProgress);
         btnNextQuestion = findViewById(R.id.btnNextQuestion);
 
+        answerA = findViewById(R.id.answerA);
+        answerB = findViewById(R.id.answerB);
+        answerC = findViewById(R.id.answerC);
+        answerD = findViewById(R.id.answerD);
+
         answerViews = new TextView[]{
-                findViewById(R.id.answerA),
-                findViewById(R.id.answerB),
-                findViewById(R.id.answerC),
-                findViewById(R.id.answerD)
+                answerA, answerB, answerC, answerD
         };
 
-        txtQuizCategory.setText(selectedCategory);
-        quizProgress.setMax(questions.length);
+        // Récupération de la catégorie transmise depuis CategoriesActivity
+        selectedCategory = getIntent().getStringExtra("category");
 
-        // Afficher la première question
-        displayQuestion();
-
-        // Gérer la sélection des réponses
-        for (int i = 0; i < answerViews.length; i++) {
-
-            final int answerIndex = i;
-
-            answerViews[i].setOnClickListener(v -> {
-
-                selectedAnswer = answerIndex;
-
-                // Réinitialiser les réponses
-                for (TextView answer : answerViews) {
-                    answer.setBackgroundColor(white);
-                }
-
-                // Mettre en évidence la réponse sélectionnée
-                answerViews[answerIndex].setBackgroundColor(lightMauve);
-            });
+        if (selectedCategory == null) {
+            selectedCategory = "Programmation";
         }
 
-        // Bouton question suivante
-        btnNextQuestion.setOnClickListener(v -> {
+        // Récupération de l'adresse e-mail de l'utilisateur connecté
+        // On vérifie d'abord les données transmises par l'activité précédente.
+        userEmail = getIntent().getStringExtra("email");
 
-            if (selectedAnswer == -1) {
-                Toast.makeText(this,
-                        "Veuillez sélectionner une réponse !",
-                        Toast.LENGTH_SHORT).show();
-                return;
-            }
+        // Si l'e-mail n'a pas été transmis, on le récupère depuis SharedPreferences.
+        if (userEmail == null || userEmail.isEmpty()) {
+            SharedPreferences preferences =
+                    getSharedPreferences("ITQuizPrefs", MODE_PRIVATE);
 
-            // Vérifier la réponse
-            if (selectedAnswer == questions[currentQuestion].correctAnswer) {
-                score++;
-            }
+            userEmail = preferences.getString("userEmail", "");
+        }
 
-            // Passer à la question suivante
-            currentQuestion++;
+        // Initialisation de l'accès à la base de données
+        databaseHelper = new DatabaseHelper(this);
 
-            if (currentQuestion < questions.length) {
-                displayQuestion();
-            } else {
-                finishQuiz();
-            }
-        });
+        // Chargement des questions qui n'ont pas encore été répondues
+        loadQuestions();
+
+        // Affichage de la première question si des questions existent
+        if (!questions.isEmpty()) {
+            quizProgress.setMax(questions.size());
+            displayQuestion();
+        } else {
+            Toast.makeText(
+                    this,
+                    "Toutes les questions de cette catégorie ont été utilisées.",
+                    Toast.LENGTH_LONG
+            ).show();
+
+            finish();
+            return;
+        }
+
+        // Gestion des clics sur les quatre propositions
+        answerA.setOnClickListener(v -> selectAnswer("A"));
+        answerB.setOnClickListener(v -> selectAnswer("B"));
+        answerC.setOnClickListener(v -> selectAnswer("C"));
+        answerD.setOnClickListener(v -> selectAnswer("D"));
+
+        // Passage à la question suivante
+        btnNextQuestion.setOnClickListener(v -> nextQuestion());
     }
 
-    // Retourner les questions selon la catégorie
-    private Question[] getQuestionsForCategory(String category) {
+    // Récupérer uniquement les questions non encore répondues par cet utilisateur
+    private void loadQuestions() {
 
-        switch (category) {
+        // Sans adresse e-mail, il est impossible de suivre l'historique personnel.
+        if (userEmail == null || userEmail.trim().isEmpty()) {
+            Toast.makeText(
+                    this,
+                    "Impossible d'identifier l'utilisateur connecté.",
+                    Toast.LENGTH_LONG
+            ).show();
+            return;
+        }
 
-            case "Programmation":
-                return new Question[]{
+        // Cette méthode récupère les questions restantes.
+        // Elle réinitialise aussi le cycle si toutes les questions ont été utilisées.
+        Cursor cursor = databaseHelper.getUnansweredQuestionsForCategory(
+                userEmail,
+                selectedCategory
+        );
 
-                        new Question(
-                                "Quel mot-clé permet de déclarer une classe en Java ?",
-                                new String[]{"A. class", "B. create", "C. define", "D. object"},
-                                0
-                        ),
+        try {
+            // Parcourir les questions retournées par la requête SQL
+            while (cursor.moveToNext()) {
 
-                        new Question(
-                                "Quel type représente un nombre entier en Java ?",
-                                new String[]{"A. String", "B. int", "C. boolean", "D. char"},
-                                1
-                        ),
+                // Récupérer l'identifiant unique de la question
+                int questionId = cursor.getInt(
+                        cursor.getColumnIndexOrThrow("id")
+                );
 
-                        new Question(
-                                "Quelle instruction permet de tester une condition ?",
-                                new String[]{"A. for", "B. while", "C. if", "D. import"},
-                                2
-                        ),
+                String questionText = cursor.getString(
+                        cursor.getColumnIndexOrThrow("question")
+                );
 
-                        new Question(
-                                "Quelle boucle exécute un bloc plusieurs fois selon une condition ?",
-                                new String[]{"A. if", "B. switch", "C. return", "D. while"},
-                                3
-                        ),
+                String a = cursor.getString(
+                        cursor.getColumnIndexOrThrow("answerA")
+                );
 
-                        new Question(
-                                "Quelle valeur représente un booléen vrai en Java ?",
-                                new String[]{"A. true", "B. yes", "C. 1", "D. valid"},
-                                0
-                        )
-                };
+                String b = cursor.getString(
+                        cursor.getColumnIndexOrThrow("answerB")
+                );
 
-            case "Bases de données":
-                return new Question[]{
+                String c = cursor.getString(
+                        cursor.getColumnIndexOrThrow("answerC")
+                );
 
-                        new Question(
-                                "Que signifie SQL ?",
-                                new String[]{"A. Simple Question Language",
-                                        "B. Structured Query Language",
-                                        "C. System Quick Language",
-                                        "D. Standard Question Logic"},
-                                1
-                        ),
+                String d = cursor.getString(
+                        cursor.getColumnIndexOrThrow("answerD")
+                );
 
-                        new Question(
-                                "Quel est le rôle d'une clé primaire ?",
-                                new String[]{"A. Décorer une table",
-                                        "B. Supprimer une base",
-                                        "C. Identifier chaque ligne de manière unique",
-                                        "D. Trier les colonnes"},
-                                2
-                        ),
+                String correct = cursor.getString(
+                        cursor.getColumnIndexOrThrow("correctAnswer")
+                );
 
-                        new Question(
-                                "Quelle commande permet de récupérer des données ?",
-                                new String[]{"A. SELECT", "B. DELETE", "C. DROP", "D. UPDATE"},
-                                0
-                        ),
+                // Créer un objet Question avec son identifiant et ses réponses
+                questions.add(new Question(
+                        questionId,
+                        questionText,
+                        new String[]{a, b, c, d},
+                        correct
+                ));
+            }
 
-                        new Question(
-                                "Quelle commande ajoute une nouvelle ligne dans une table ?",
-                                new String[]{"A. ALTER", "B. SELECT", "C. UPDATE", "D. INSERT"},
-                                3
-                        ),
-
-                        new Question(
-                                "À quoi sert une clé étrangère ?",
-                                new String[]{"A. Chiffrer les données",
-                                        "B. Relier deux tables",
-                                        "C. Supprimer une colonne",
-                                        "D. Créer un utilisateur"},
-                                1
-                        )
-                };
-
-            case "Réseaux":
-                return new Question[]{
-
-                        new Question(
-                                "Que représente une adresse IP ?",
-                                new String[]{"A. Un identifiant d'un appareil sur un réseau",
-                                        "B. Un mot de passe",
-                                        "C. Un langage de programmation",
-                                        "D. Un type de fichier"},
-                                0
-                        ),
-
-                        new Question(
-                                "Quel est le rôle principal d'un routeur ?",
-                                new String[]{"A. Imprimer des documents",
-                                        "B. Stocker des fichiers",
-                                        "C. Relier différents réseaux",
-                                        "D. Créer des pages web"},
-                                2
-                        ),
-
-                        new Question(
-                                "Quel service traduit les noms de domaine en adresses IP ?",
-                                new String[]{"A. FTP", "B. DNS", "C. HTML", "D. USB"},
-                                1
-                        ),
-
-                        new Question(
-                                "Quel protocole permet de consulter des pages web de manière sécurisée ?",
-                                new String[]{"A. FTP", "B. SMTP", "C. HTTP", "D. HTTPS"},
-                                3
-                        ),
-
-                        new Question(
-                                "Que signifie LAN ?",
-                                new String[]{"A. Local Area Network",
-                                        "B. Large Access Number",
-                                        "C. Logical Area Node",
-                                        "D. Long Area Network"},
-                                0
-                        )
-                };
-
-            case "Cybersécurité":
-                return new Question[]{
-
-                        new Question(
-                                "Qu'est-ce que le phishing ?",
-                                new String[]{"A. Une sauvegarde",
-                                        "B. Une tentative de vol d'informations par tromperie",
-                                        "C. Un logiciel de traitement de texte",
-                                        "D. Une mise à jour"},
-                                1
-                        ),
-
-                        new Question(
-                                "Quel est le rôle d'un antivirus ?",
-                                new String[]{"A. Créer des comptes",
-                                        "B. Accélérer le clavier",
-                                        "C. Détecter et bloquer les logiciels malveillants",
-                                        "D. Construire un réseau"},
-                                2
-                        ),
-
-                        new Question(
-                                "Quel mot de passe est le plus sécurisé ?",
-                                new String[]{"A. 123456",
-                                        "B. password",
-                                        "C. amina2004",
-                                        "D. T!g8#pL2@zQ"},
-                                3
-                        ),
-
-                        new Question(
-                                "Que signifie l'authentification à deux facteurs ?",
-                                new String[]{"A. Utiliser deux méthodes de vérification",
-                                        "B. Avoir deux comptes",
-                                        "C. Changer de navigateur",
-                                        "D. Installer deux antivirus"},
-                                0
-                        ),
-
-                        new Question(
-                                "Quel est le risque d'un lien suspect reçu par e-mail ?",
-                                new String[]{"A. Améliorer la connexion",
-                                        "B. Voler des informations personnelles",
-                                        "C. Augmenter le stockage",
-                                        "D. Accélérer l'ordinateur"},
-                                1
-                        )
-                };
-
-            case "Développement Web":
-                return new Question[]{
-
-                        new Question(
-                                "Quel langage structure le contenu d'une page web ?",
-                                new String[]{"A. SQL", "B. Python", "C. HTML", "D. Java"},
-                                2
-                        ),
-
-                        new Question(
-                                "Quel langage permet de styliser une page web ?",
-                                new String[]{"A. CSS", "B. PHP", "C. SQL", "D. C"},
-                                0
-                        ),
-
-                        new Question(
-                                "Quel langage permet d'ajouter de l'interactivité à une page web ?",
-                                new String[]{"A. HTML", "B. JavaScript", "C. CSS", "D. XML"},
-                                1
-                        ),
-
-                        new Question(
-                                "Que signifie HTTP ?",
-                                new String[]{"A. High Text Transfer Program",
-                                        "B. Home Tool Text Protocol",
-                                        "C. Hyper Transfer Technology Process",
-                                        "D. HyperText Transfer Protocol"},
-                                3
-                        ),
-
-                        new Question(
-                                "Quel langage est souvent utilisé pour développer le côté serveur d'un site web ?",
-                                new String[]{"A. CSS", "B. HTML", "C. PHP", "D. XML"},
-                                2
-                        )
-                };
-
-            default:
-                return getQuestionsForCategory("Programmation");
+        } finally {
+            // Fermer le Cursor pour libérer les ressources
+            cursor.close();
         }
     }
 
-    // Afficher une question
+    // Afficher la question actuelle et ses quatre propositions
     private void displayQuestion() {
 
-        Question question = questions[currentQuestion];
+        Question question = questions.get(currentQuestionIndex);
+
+        txtQuizCategory.setText(selectedCategory);
 
         txtQuestionNumber.setText(
-                "Question " + (currentQuestion + 1) + " / " + questions.length
+                "Question " + (currentQuestionIndex + 1)
+                        + " / " + questions.size()
         );
 
         txtQuestion.setText(question.question);
 
-        quizProgress.setProgress(currentQuestion + 1);
-
+        // Afficher les quatre réponses
         for (int i = 0; i < answerViews.length; i++) {
-            answerViews[i].setText(question.answers[i]);
-            answerViews[i].setBackgroundColor(white);
+
+            answerViews[i].setText(
+                    (char) ('A' + i) + ". " + question.answers[i]
+            );
+
+            // Réactiver les propositions pour la nouvelle question
+            answerViews[i].setEnabled(true);
         }
 
-        selectedAnswer = -1;
+        // Mettre à jour la barre de progression
+        quizProgress.setProgress(currentQuestionIndex + 1);
 
-        if (currentQuestion == questions.length - 1) {
+        // Réinitialiser la sélection et le statut de validation
+        selectedAnswer = "";
+        answerValidated = false;
+
+        resetAnswerColors();
+
+        // Adapter le texte du bouton selon la progression
+        if (currentQuestionIndex == questions.size() - 1) {
             btnNextQuestion.setText("Terminer le quiz");
         } else {
             btnNextQuestion.setText("Question suivante");
         }
     }
 
-    // Terminer le quiz et ouvrir les résultats
-    private void finishQuiz() {
+    // Appliquer un fond arrondi à une réponse
+    private void setAnswerBackground(TextView answer, int color) {
 
-        Intent intent = new Intent(
-                QuizActivity.this,
-                ResultsActivity.class
-        );
+        GradientDrawable background = new GradientDrawable();
 
-        intent.putExtra("category", selectedCategory);
-        intent.putExtra("score", score);
-        intent.putExtra("total", questions.length);
+        // Conserver des coins arrondis pour améliorer l'apparence
+        background.setColor(color);
+        background.setCornerRadius(20f);
 
-        startActivity(intent);
-        finish();
+        answer.setBackground(background);
     }
 
-    // Structure d'une question
+    // Enregistrer et vérifier la réponse choisie par l'utilisateur
+    private void selectAnswer(String answer) {
+
+        // Empêcher de sélectionner une autre réponse après validation
+        if (answerValidated) {
+            return;
+        }
+
+        selectedAnswer = answer;
+
+        // Récupérer la question actuelle
+        Question currentQuestion = questions.get(currentQuestionIndex);
+
+        // Identifier la bonne réponse
+        String correctAnswer = currentQuestion.correctAnswer;
+
+        // La réponse est maintenant validée
+        answerValidated = true;
+
+        // Enregistrer la question dans l'historique de cet utilisateur.
+        // Une réponse incorrecte compte également comme une question déjà utilisée.
+        databaseHelper.recordAnsweredQuestion(
+                userEmail,
+                currentQuestion.id,
+                selectedCategory
+        );
+
+        // Parcourir les quatre propositions pour appliquer les couleurs
+        for (int i = 0; i < answerViews.length; i++) {
+
+            String currentOption = String.valueOf((char) ('A' + i));
+
+            if (currentOption.equals(correctAnswer)) {
+
+                // La bonne réponse devient verte
+                setAnswerBackground(answerViews[i], COLOR_CORRECT);
+                answerViews[i].setTextColor(TEXT_CORRECT);
+
+            } else if (currentOption.equals(answer)) {
+
+                // Une mauvaise réponse devient rouge
+                setAnswerBackground(answerViews[i], COLOR_WRONG);
+                answerViews[i].setTextColor(TEXT_WRONG);
+
+            } else {
+
+                // Les autres réponses restent blanches
+                setAnswerBackground(answerViews[i], COLOR_DEFAULT);
+                answerViews[i].setTextColor(TEXT_DEFAULT);
+            }
+
+            // Désactiver les choix après la première sélection
+            answerViews[i].setEnabled(false);
+        }
+
+        // Ajouter un point uniquement si la réponse est correcte
+        if (answer.equalsIgnoreCase(correctAnswer)) {
+            score++;
+
+            Toast.makeText(
+                    this,
+                    "Bravo ! Bonne réponse 🎉",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+        } else {
+
+            Toast.makeText(
+                    this,
+                    "Mauvaise réponse ! La bonne réponse est " + correctAnswer,
+                    Toast.LENGTH_SHORT
+            ).show();
+        }
+    }
+
+    // Remettre les quatre réponses à leur apparence initiale
+    private void resetAnswerColors() {
+
+        for (TextView answer : answerViews) {
+
+            setAnswerBackground(answer, COLOR_DEFAULT);
+            answer.setTextColor(TEXT_DEFAULT);
+        }
+    }
+
+    // Vérifier que l'utilisateur a répondu puis passer à la suite
+    private void nextQuestion() {
+
+        // Empêcher de continuer sans sélectionner une réponse
+        if (selectedAnswer.isEmpty()) {
+
+            Toast.makeText(
+                    this,
+                    "Veuillez choisir une réponse.",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            return;
+        }
+
+        // Passer à la question suivante
+        currentQuestionIndex++;
+
+        if (currentQuestionIndex < questions.size()) {
+
+            displayQuestion();
+
+        } else {
+
+            // Toutes les questions ont été traitées :
+            // transmettre le résultat à ResultsActivity
+            Intent intent = new Intent(
+                    QuizActivity.this,
+                    ResultsActivity.class
+            );
+
+            intent.putExtra("category", selectedCategory);
+            intent.putExtra("score", score);
+            intent.putExtra("total", questions.size());
+            intent.putExtra("email", userEmail);
+
+            startActivity(intent);
+            finish();
+        }
+    }
+
+    // Classe représentant une question et ses réponses
     private static class Question {
 
+        int id;
         String question;
         String[] answers;
-        int correctAnswer;
+        String correctAnswer;
 
-        Question(String question, String[] answers, int correctAnswer) {
+        Question(int id, String question, String[] answers,
+                 String correctAnswer) {
+
+            this.id = id;
             this.question = question;
             this.answers = answers;
             this.correctAnswer = correctAnswer;
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+
+        // Fermer l'accès à la base lorsque l'activité est détruite
+        if (databaseHelper != null) {
+            databaseHelper.close();
         }
     }
 }

@@ -1,0 +1,118 @@
+
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FAF7FA"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <!-- Titre de la page de modification -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Modifier mon profil"
+            android:textColor="#302633"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <!-- Aperçu de la photo de profil -->
+        <ImageView
+            android:id="@+id/imgEditProfilePhoto"
+            android:layout_width="130dp"
+            android:layout_height="130dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="28dp"
+            android:background="#E8D6E4"
+            android:clipToOutline="true"
+            android:contentDescription="Aperçu de la photo de profil"
+            android:padding="20dp"
+            android:scaleType="centerCrop"
+            android:src="@android:drawable/ic_menu_myplaces"
+            app:tint="#B784A7" />
+
+        <!-- Bouton pour ouvrir la galerie -->
+        <Button
+            android:id="@+id/btnChoosePhoto"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="16dp"
+            android:backgroundTint="#E8D6E4"
+            android:text="Choisir une photo"
+            android:textColor="#302633" />
+
+        <!-- Label du champ nom -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="Nom et prénom"
+            android:textColor="#302633"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <!-- Champ permettant de modifier le nom -->
+        <EditText
+            android:id="@+id/edtProfileName"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="#B784A7"
+            android:hint="Saisir votre nom"
+            android:inputType="textCapWords|textPersonName"
+            android:padding="12dp"
+            android:textColor="#302633"
+            android:textColorHint="#786A7A" />
+
+        <!-- Label de l'adresse email -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Adresse e-mail"
+            android:textColor="#302633"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <!-- Email affiché en lecture seule pour protéger l'identifiant du compte -->
+        <TextView
+            android:id="@+id/txtEditProfileEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#FFFFFF"
+            android:padding="14dp"
+            android:text="email@example.com"
+            android:textColor="#786A7A"
+            android:textSize="15sp" />
+
+        <!-- Bouton pour enregistrer les changements -->
+        <Button
+            android:id="@+id/btnSaveProfile"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="32dp"
+            android:backgroundTint="#B784A7"
+            android:text="Enregistrer les modifications"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold" />
+
+        <!-- Bouton pour annuler et revenir au profil -->
+        <Button
+            android:id="@+id/btnCancelEdit"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="20dp"
+            android:backgroundTint="#E8D6E4"
+            android:text="Annuler"
+            android:textColor="#302633" />
+
+    </LinearLayout>
+
+</ScrollView>

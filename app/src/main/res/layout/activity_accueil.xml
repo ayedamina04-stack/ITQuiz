@@ -1,5 +1,6 @@
 
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scrollHome"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#FFF7FB"
@@ -11,7 +12,7 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <!-- Header -->
+        <!-- En-tête de l'application -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -39,7 +40,7 @@
 
         </LinearLayout>
 
-        <!-- Welcome -->
+        <!-- Message de bienvenue -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -57,13 +58,13 @@
             android:textColor="#777078"
             android:textSize="15sp" />
 
-        <!-- Daily Challenge -->
+        <!-- Défi quotidien avec une vraie question SQLite -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:background="#805477"
-            android:padding="20dp"
+            android:padding="18dp"
             android:layout_marginBottom="25dp">
 
             <TextView
@@ -75,26 +76,151 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/txtDailyCategory"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Catégorie"
+                android:textColor="#E8D6E4"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/txtDailyQuestion"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Relève le défi et améliore ton niveau !"
+                android:layout_marginTop="8dp"
+                android:text="Chargement de la question..."
                 android:textColor="#FFFFFF"
-                android:textSize="18sp"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
             <Button
-                android:id="@+id/btnQuiz"
+                android:id="@+id/btnDailyA"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="15dp"
-                android:text="Commencer le quiz"
+                android:layout_marginTop="12dp"
+                android:text="A"
                 android:textColor="#805477"
                 android:backgroundTint="#FFFFFF" />
 
+            <Button
+                android:id="@+id/btnDailyB"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="B"
+                android:textColor="#805477"
+                android:backgroundTint="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnDailyC"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="C"
+                android:textColor="#805477"
+                android:backgroundTint="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnDailyD"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="D"
+                android:textColor="#805477"
+                android:backgroundTint="#FFFFFF" />
+
+            <TextView
+                android:id="@+id/txtDailyFeedback"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Choisis une réponse pour tester tes connaissances !"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp" />
+
         </LinearLayout>
 
-        <!-- Categories title -->
+        <!-- Section de révision -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="📖 Réviser avant de jouer"
+            android:textColor="#35243D"
+            android:textSize="21sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="14dp"
+            android:text="Découvre les ressources pour apprendre et préparer tes quiz."
+            android:textColor="#777078"
+            android:textSize="14sp" />
+
+        <!-- Ressource Programmation -->
+        <Button
+            android:id="@+id/btnLearnProgramming"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:gravity="center_vertical"
+            android:text="💻  Apprendre la programmation"
+            android:textAllCaps="false"
+            android:textColor="#805477"
+            android:backgroundTint="#E8D6E4" />
+
+        <!-- Ressource Bases de données -->
+        <Button
+            android:id="@+id/btnLearnDatabase"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:gravity="center_vertical"
+            android:text="🗄️  Réviser les bases de données"
+            android:textAllCaps="false"
+            android:textColor="#805477"
+            android:backgroundTint="#E8D6E4" />
+
+        <!-- Ressource Réseaux -->
+        <Button
+            android:id="@+id/btnLearnNetworking"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:gravity="center_vertical"
+            android:text="🌐  Découvrir les réseaux"
+            android:textAllCaps="false"
+            android:textColor="#805477"
+            android:backgroundTint="#E8D6E4" />
+
+        <!-- Ressource Cybersécurité -->
+        <Button
+            android:id="@+id/btnLearnCybersecurity"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:gravity="center_vertical"
+            android:text="🔐  Apprendre la cybersécurité"
+            android:textAllCaps="false"
+            android:textColor="#805477"
+            android:backgroundTint="#E8D6E4" />
+
+        <!-- Ressource Développement Web -->
+        <Button
+            android:id="@+id/btnLearnWeb"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="25dp"
+            android:gravity="center_vertical"
+            android:text="🖥️  Explorer le développement Web"
+            android:textAllCaps="false"
+            android:textColor="#805477"
+            android:backgroundTint="#E8D6E4" />
+
+        <!-- Section des catégories -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -104,221 +230,82 @@
             android:textStyle="bold"
             android:layout_marginBottom="15dp" />
 
-        <!-- Category 1 -->
-        <LinearLayout
+        <!-- Catégorie 1 -->
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:padding="15dp"
             android:background="#FFFFFF"
-            android:layout_marginBottom="12dp">
+            android:padding="17dp"
+            android:layout_marginBottom="10dp"
+            android:text="💻   Programmation\n       5 questions disponibles"
+            android:textColor="#35243D"
+            android:textSize="16sp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="💻"
-                android:textSize="30sp" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="15dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Programmation"
-                    android:textColor="#35243D"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="20 quiz disponibles"
-                    android:textColor="#888888"
-                    android:textSize="13sp" />
-
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Category 2 -->
-        <LinearLayout
+        <!-- Catégorie 2 -->
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:padding="15dp"
             android:background="#FFFFFF"
-            android:layout_marginBottom="12dp">
+            android:padding="17dp"
+            android:layout_marginBottom="10dp"
+            android:text="🗄️   Bases de données\n       5 questions disponibles"
+            android:textColor="#35243D"
+            android:textSize="16sp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="🗄️"
-                android:textSize="30sp" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="15dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Bases de données"
-                    android:textColor="#35243D"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="15 quiz disponibles"
-                    android:textColor="#888888"
-                    android:textSize="13sp" />
-
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Category 3 -->
-        <LinearLayout
+        <!-- Catégorie 3 -->
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:padding="15dp"
             android:background="#FFFFFF"
-            android:layout_marginBottom="12dp">
+            android:padding="17dp"
+            android:layout_marginBottom="10dp"
+            android:text="🌐   Réseaux informatiques\n       5 questions disponibles"
+            android:textColor="#35243D"
+            android:textSize="16sp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="🌐"
-                android:textSize="30sp" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="15dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Réseaux informatiques"
-                    android:textColor="#35243D"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="12 quiz disponibles"
-                    android:textColor="#888888"
-                    android:textSize="13sp" />
-
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Category 4 -->
-        <LinearLayout
+        <!-- Catégorie 4 -->
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:padding="15dp"
             android:background="#FFFFFF"
-            android:layout_marginBottom="12dp">
+            android:padding="17dp"
+            android:layout_marginBottom="10dp"
+            android:text="🔐   Cybersécurité\n       5 questions disponibles"
+            android:textColor="#35243D"
+            android:textSize="16sp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="🔐"
-                android:textSize="30sp" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="15dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Cybersécurité"
-                    android:textColor="#35243D"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="10 quiz disponibles"
-                    android:textColor="#888888"
-                    android:textSize="13sp" />
-
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Category 5 -->
-        <LinearLayout
+        <!-- Catégorie 5 -->
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:padding="15dp"
             android:background="#FFFFFF"
-            android:layout_marginBottom="20dp">
+            android:padding="17dp"
+            android:layout_marginBottom="20dp"
+            android:text="🖥️   Développement Web\n       5 questions disponibles"
+            android:textColor="#35243D"
+            android:textSize="16sp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="🖥️"
-                android:textSize="30sp" />
+        <!-- Bouton pour commencer un quiz complet -->
+        <Button
+            android:id="@+id/btnQuiz"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Commencer un quiz"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#805477"
+            android:layout_marginBottom="20dp" />
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="15dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Développement Web"
-                    android:textColor="#35243D"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="16 quiz disponibles"
-                    android:textColor="#888888"
-                    android:textSize="13sp" />
-
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Bottom navigation -->
+        <!-- Navigation inférieure interactive -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center"
-            android:padding="12dp"
+            android:padding="14dp"
             android:background="#FFFFFF">
 
             <TextView
+                android:id="@+id/navHome"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -326,25 +313,33 @@
                 android:text="🏠 Accueil"
                 android:textColor="#805477"
                 android:textStyle="bold"
-                android:textSize="13sp" />
+                android:textSize="13sp"
+                android:clickable="true"
+                android:focusable="true" />
 
             <TextView
+                android:id="@+id/navCategories"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="📚 Catégories"
                 android:textColor="#777777"
-                android:textSize="13sp" />
+                android:textSize="13sp"
+                android:clickable="true"
+                android:focusable="true" />
 
             <TextView
+                android:id="@+id/navProfile"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="👤 Profil"
                 android:textColor="#777777"
-                android:textSize="13sp" />
+                android:textSize="13sp"
+                android:clickable="true"
+                android:focusable="true" />
 
         </LinearLayout>
 
